@@ -121,7 +121,13 @@ export const deleteRoleMappings = async (
   );
 };
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 type UserQuery = {
+  search?: string;
+  first?: number;
+  max?: number;
   lastName?: string;
   firstName?: string;
   email?: string;
@@ -148,6 +154,30 @@ export const findUsers = (
     "ui-ext/brute-force-user",
     query as Record<string, string>,
   );
+
+/**
+ * Finds users by the given query. A search term that is a UUID is looked up as a user ID first.
+ * The default search runs when no user has that ID, as a UUID can also be a username.
+ */
+export const searchUsers = async (
+  adminClient: AdminClient,
+  query: UserQuery,
+): Promise<BruteUser[]> => {
+  const search = query.search?.trim() ?? "";
+
+  if (UUID_PATTERN.test(search)) {
+    const users = await findUsers(adminClient, {
+      ...query,
+      search: `id:${search}`,
+    });
+
+    if (users.length > 0) {
+      return users;
+    }
+  }
+
+  return findUsers(adminClient, query);
+};
 
 export type UsedByClientRef = {
   id?: string | null;

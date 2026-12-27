@@ -30,6 +30,8 @@ The criteria used to match users depends on the syntax used on the search box:
 
 Multiple values can be supplied separated by whitespace (for example `id:uuid1 uuid2`) to look up several users in a single request.
 
+If you enter a single UUID without a prefix in the search box of the *Users* page, the Admin Console first looks for the user with that ID. If no user has that ID, the default search is performed. To find a user whose username is a UUID that is also the ID of another user, use the `username:` prefix.
+
 === Attribute search
 
 .Procedure

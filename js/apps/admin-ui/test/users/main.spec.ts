@@ -140,6 +140,46 @@ test.describe("Existing users", () => {
     await assertNoResults(page);
   });
 
+  test("searches for an existing user by ID", async ({ page }) => {
+    await using testBed = await createTestBed({
+      users: [{ username: existingUserName }, { username: "other-user" }],
+    });
+    const { id } = await adminClient.findUserByUsername(
+      testBed.realm,
+      existingUserName,
+    );
+
+    await login(page, { to: toUsers({ realm: testBed.realm }) });
+
+    await searchItem(page, placeHolder, id!);
+    await assertRowExists(page, "other-user", false);
+    await assertRowExists(page, existingUserName);
+  });
+
+  test("searches for an existing user with a UUID as username", async ({
+    page,
+  }) => {
+    const uuidUserName = crypto.randomUUID();
+    await using testBed = await createTestBed({
+      users: [{ username: uuidUserName }, { username: "other-user" }],
+    });
+
+    await login(page, { to: toUsers({ realm: testBed.realm }) });
+
+    await searchItem(page, placeHolder, uuidUserName);
+    await assertRowExists(page, "other-user", false);
+    await assertRowExists(page, uuidUserName);
+  });
+
+  test("searches for a non-existing user ID", async ({ page }) => {
+    await using testBed = await createTestBed(overrides);
+
+    await login(page, { to: toUsers({ realm: testBed.realm }) });
+
+    await searchItem(page, placeHolder, crypto.randomUUID());
+    await assertNoResults(page);
+  });
+
   test("edits a user", async ({ page }) => {
     await using testBed = await createTestBed(overrides);
     const user = await adminClient.findUserByUsername(

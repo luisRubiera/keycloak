@@ -39,7 +39,7 @@ import { toAddUser } from "../../user/routes/AddUser";
 import { toUser } from "../../user/routes/User";
 import { emptyFormatter } from "../../util";
 import { useConfirmDialog } from "../confirm-dialog/ConfirmDialog";
-import { BruteUser, findUsers } from "../role-mapping/resource";
+import { BruteUser, searchUsers } from "../role-mapping/resource";
 import { UserDataTableToolbarItems } from "./UserDataTableToolbarItems";
 import { NetworkError } from "@keycloak/keycloak-admin-client";
 
@@ -177,7 +177,7 @@ export function UserDataTable() {
     }
 
     try {
-      return await findUsers(adminClient, {
+      return await searchUsers(adminClient, {
         briefRepresentation: true,
         ...params,
       });
